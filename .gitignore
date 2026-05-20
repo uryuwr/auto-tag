@@ -1,0 +1,11 @@
+.env
+.venv/
+.venv-*/
+.uv-cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/*.db
+data/*.db-journal
+.DS_Store
+SELECT
