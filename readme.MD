@@ -178,6 +178,88 @@ python main.py examples/demo.jpg
 入库状态：成功
 ```
 
+## Job + WebSocket API
+
+启动 Web 服务：
+
+```bash
+.venv/bin/uvicorn app.api:app --host 127.0.0.1 --port 8000
+```
+
+健康检查：
+
+```text
+GET http://127.0.0.1:8000/health
+```
+
+创建后台任务：
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/auto-tag/jobs \
+  -H "Content-Type: application/json" \
+  -d '{"image_path":"examples/demo.webp"}'
+```
+
+返回示例：
+
+```json
+{
+  "job_id": "f17f0c6f4a3f46a9a2d45f2e2b9b8b8a",
+  "status": "running",
+  "websocket_url": "/ws/auto-tag/jobs/f17f0c6f4a3f46a9a2d45f2e2b9b8b8a"
+}
+```
+
+订阅任务事件：
+
+```text
+ws://127.0.0.1:8000/ws/auto-tag/jobs/{job_id}
+```
+
+每个 LangGraph 节点完成后，服务端会推送一次节点状态：
+
+```json
+{
+  "type": "node_completed",
+  "job_id": "f17f0c6f4a3f46a9a2d45f2e2b9b8b8a",
+  "node": "validate_image",
+  "status": "completed",
+  "data": {
+    "image_valid": true,
+    "error": null
+  }
+}
+```
+
+工作流结束后，服务端会推送最终状态：
+
+```json
+{
+  "type": "workflow_completed",
+  "job_id": "f17f0c6f4a3f46a9a2d45f2e2b9b8b8a",
+  "status": "completed",
+  "data": {
+    "image_path": "examples/demo.webp",
+    "description": "",
+    "raw_tags": [],
+    "clean_tags": [],
+    "category": "",
+    "confidence": 0.0,
+    "saved": false,
+    "record_id": null,
+    "error": null
+  }
+}
+```
+
+如果 WebSocket 客户端意外断开，服务端后台任务会继续运行。客户端重新连接同一个 `job_id` 的 WebSocket 地址后，服务端会先回放已经产生的事件，再继续推送新事件。
+
+本地测试客户端：
+
+```bash
+.venv/bin/python websocket_test_client.py --image-path examples/demo.webp --simulate-disconnect
+```
+
 ## LangGraph 状态设计
 
 Agent 工作流中的状态可以设计为：
