@@ -124,23 +124,6 @@ async def run_auto_tag_job(job):
                 "data": job.state,
             },
         )
-    except GraphInterrupt as e:
-        # 捕获LangGraph的中断信号 - 表示流程在analyze_image后暂停，等待人工审核
-        job.status = "pending_human_review"
-        await publish_job_event(
-            job,
-            {
-                "type": "pending_human_review",
-                "job_id": job.job_id,
-                "status": "pending_human_review",
-                "data": {
-                    "description": job.state.get("description", ""),
-                    "raw_tags": job.state.get("raw_tags", []),
-                    "category": job.state.get("category", ""),
-                    "confidence": job.state.get("confidence", 0.0),
-                },
-            },
-        )
     except Exception as exc:
         job.status = "failed"
         job.state["error"] = "工作流执行失败：{}".format(exc)

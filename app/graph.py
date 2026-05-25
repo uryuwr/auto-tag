@@ -49,7 +49,7 @@ def should_continue_after_analysis(state):
     return "end"  # 达到重试上限，结束
 
 
-def analyze_image_error_handler(state, error: Exception):
+def analyze_image_error_handler(error: Exception):
     """大模型节点重试耗尽后，把失败信息写回状态并优雅结束流程。"""
     original_error = getattr(error, "error", error)
     result = build_analyze_image_error(
