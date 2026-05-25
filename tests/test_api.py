@@ -6,7 +6,7 @@ from app import api
 
 
 class FakeGraph:
-    async def astream(self, state, stream_mode):
+    async def astream(self, state, stream_mode, config=None):
         assert stream_mode == "updates"
         assert state["image_path"] == "examples/demo.webp"
 
@@ -41,7 +41,7 @@ class FakeGraph:
 
 
 class SlowFakeGraph:
-    async def astream(self, state, stream_mode):
+    async def astream(self, state, stream_mode, config=None):
         assert stream_mode == "updates"
 
         yield {

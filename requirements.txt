@@ -1,4 +1,4 @@
-langgraph==1.2.0
+langgraph==1.2.1
 openai
 python-dotenv
 pydantic
